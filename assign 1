@@ -1,0 +1,270 @@
+# Agricultural Yield Dataset – EDA and Machine Learning
+
+Part A: Understanding the Dataset
+
+Q1. Dataset Overview
+
+import pandas as pd
+
+df = pd.read_csv("agriculture_yield_dataset.csv")
+
+print(df.shape)
+print(df.columns)
+print(df.head(10))
+
+Answers:
+
+* Number of rows = 1500
+* Number of columns = 8
+
+Column Names:
+
+* rainfall_mm
+* temperature_c
+* fertilizer_kg
+* irrigation_hours
+* soil_ph
+* crop_type
+* soil_type
+* yield_ton_per_hectare
+
+
+Q2. Data Types and Missing Values
+
+print(df.dtypes)
+print(df.isnull().sum())
+
+
+Answer:
+
+* Numerical Columns: rainfall_mm, temperature_c, fertilizer_kg, irrigation_hours, soil_ph, yield_ton_per_hectare
+* Categorical Columns: crop_type, soil_type
+* Missing Values: No missing values found in any column.
+
+Q3. Descriptive Statistics
+
+print(df.describe())
+
+
+Answer:**
+
+* Highest Mean Value: rainfall_mm (754.05)
+* Highest Standard Deviation: rainfall_mm (255.10)
+
+
+
+Part B: Exploratory Data Analysis (EDA)
+
+Q4. Distribution Analysis
+
+import matplotlib.pyplot as plt
+
+df["rainfall_mm"].hist()
+plt.show()
+
+df["temperature_c"].hist()
+plt.show()
+
+df["fertilizer_kg"].hist()
+plt.show()
+
+df["yield_ton_per_hectare"].hist()
+plt.show()
+```
+
+Observations:
+
+Rainfall:
+
+* Values range approximately from 300 mm to 1200 mm.
+* Distribution is fairly spread out.
+* Most values lie around the middle range.
+
+Temperature:
+
+* Values range from 18°C to 38°C.
+* Distribution appears nearly uniform.
+* No extreme values are visible.
+
+Fertilizer:
+
+* Data is evenly distributed.
+* Most farms use moderate fertilizer amounts.
+* No strong skewness observed.
+
+Yield:
+
+* Yield values are concentrated around 5 tons/hectare.
+* Distribution is close to bell-shaped.
+* Very few extreme values.
+
+Q5. Crop Type Analysis
+
+print(df["crop_type"].value_counts())
+df["crop_type"].value_counts().plot(kind="bar")
+plt.show()
+
+
+Most Frequent Crop: **Cotton**
+
+
+
+Q6. Soil Type Analysis
+
+print(df["soil_type"].value_counts())
+
+df["soil_type"].value_counts().plot(kind="bar")
+plt.show()
+
+Most Common Soil Type: **Clay**
+
+
+
+Q7. Yield Distribution
+
+df["yield_ton_per_hectare"].hist()
+plt.show()
+
+
+Answer:
+
+* The distribution is approximately normal.
+* No major outliers are visible.
+* Most yields are concentrated near 5 tons/hectare.
+
+Q8. Scatter Plot Analysis
+
+
+plt.scatter(df["rainfall_mm"], df["yield_ton_per_hectare"])
+plt.xlabel("Rainfall")
+plt.ylabel("Yield")
+plt.show()
+
+plt.scatter(df["fertilizer_kg"], df["yield_ton_per_hectare"])
+plt.xlabel("Fertilizer")
+plt.ylabel("Yield")
+plt.show()
+
+ans-
+
+* Rainfall shows a stronger positive relationship with yield.
+* Fertilizer also affects yield but the relationship is weaker.
+
+Q9. Correlation Analysis
+
+
+corr = df.corr(numeric_only=True)
+
+import seaborn as sns
+
+sns.heatmap(corr, annot=True)
+plt.show()
+
+
+Top Features Correlated with Yield:
+
+1. rainfall_mm (0.554)
+2. irrigation_hours (0.543)
+3. fertilizer_kg (0.278)
+
+Q10. Group-Based Analysis
+
+print(df.groupby("crop_type")["yield_ton_per_hectare"].mean())
+
+print(df.groupby("soil_type")["yield_ton_per_hectare"].mean())
+
+
+Average Yield by Crop:
+
+* Rice = 5.49
+* Soybean = 5.17
+* Wheat = 4.99
+* Maize = 4.90
+* Cotton = 4.61
+
+Highest Yield Crop: **Rice**
+
+Average Yield by Soil:
+
+* Loamy = 5.37
+* Clay = 5.13
+* Sandy = 4.59
+
+Highest Yield Soil Type: **Loamy**
+
+
+ Part C: Data Preparation
+
+ Q11. Feature Encoding
+
+Categorical Columns:
+
+* crop_type
+* soil_type
+
+df_encoded = pd.get_dummies(df, drop_first=True)
+
+print(df_encoded.head())
+
+
+The categorical variables were converted using One-Hot Encoding.
+
+Q12. Feature Selection
+
+X = df_encoded.drop("yield_ton_per_hectare", axis=1)
+
+y = df_encoded["yield_ton_per_hectare"]
+
+
+Target Variable:
+
+* yield_ton_per_hectare
+
+Part D: Machine Learning
+
+### Q13. Train-Test Split
+
+```python
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.20,
+    random_state=42
+)
+
+print(X_train.shape)
+print(X_test.shape)
+print(y_train.shape)
+print(y_test.shape)
+```
+
+Output:
+
+* X_train = (1200, 11)
+* X_test = (300, 11)
+* y_train = (1200,)
+* y_test = (300,)
+
+---
+
+ Q14. Linear Regression Model
+
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+print("Intercept:", model.intercept_)
+
+for name, coef in zip(X.columns, model.coef_):
+    print(name, coef)
+
+
+Intercept = 1.587
+
+Feature with Highest Positive Coefficient:
+crop_type_Rice = 0.864
+
+This indicates that Rice cultivation contributes the most positively toward yield prediction among all encoded features.
